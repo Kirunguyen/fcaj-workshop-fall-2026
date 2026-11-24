@@ -1,0 +1,17 @@
+# Hugo generated output
+/public/
+/resources/_gen/
+
+# Hugo cache
+/.hugo_build.lock
+/hugo_stats.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
