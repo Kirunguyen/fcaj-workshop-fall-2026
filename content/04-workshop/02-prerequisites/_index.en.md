@@ -51,6 +51,9 @@ Use an IAM user or role with the following permissions for the first deployment 
 }
 ```
 
+![IAM policy](/assets/4.2-iam_policy.png)
+
+![IAM user](/assets/4.2-iam_user.png)
 You also need:
 
 - A team AWS account in region **ap-southeast-2 (Sydney)**
@@ -69,31 +72,34 @@ Install the following tools on your machine:
 - **AWS CDK CLI v2** - `cdk --version`
 - **jq** - `jq --version`
 
-Install the AWS CDK CLI:
-
-```bash
-npm install -g aws-cdk
-```
-
 Use **.NET 8** exactly. EF Core and Npgsql 9.x install on net8.0 without any error, so the repository includes a toolchain check script (5.3.1).
+
+![tools setup](/assets/4.2-tools.png)
 
 ## Configure the AWS CLI
 
 1. Configure a profile for the team account with default region `ap-southeast-2`:
 
-```bash
-aws configure --profile roomledger
-export AWS_PROFILE=roomledger
-export AWS_REGION=ap-southeast-2
-```
+   ```bash
+   aws configure --profile roomledger-bootstrap
+   ```
 
-1. Check your identity. You will use the account number when bootstrapping; do not write it into any document or repository.
+   ![profile setup](/assets/4.2-profile_setup.png)
 
-```bash
-aws sts get-caller-identity --query Account --output text
-```
+2. Check your identity. You will use the account number when bootstrapping.
 
-#### Check the Lambda quota and Bedrock access
+   ```bash
+   export AWS_PROFILE=roomledger-bootstrap
+   export AWS_REGION=ap-southeast-2
+
+   aws sts get-caller-identity --output table
+   ```
+
+   ![identity Check](/assets/4.2-identity_check.png)
+
+## Check the Lambda quota and Bedrock access
+
+# NEEDS ALIGN HERE
 
 1. The code does not set reserved concurrency because the account quota may be low. Check the current limit:
 
@@ -113,7 +119,7 @@ aws bedrock list-inference-profiles --query "inferenceProfileSummaries[?contains
 
 - The `au.*` inference profile routes requests between ap-southeast-2 and ap-southeast-4. If the Organization's SCP blocks ap-southeast-4, Converse is denied; ask the account owner to allow it, or use another model with `-c aiModelId=...` (the Bedrock policy in `AiStack` must match the new model family).
 
-#### Verify SES identities (optional)
+## Verify SES identities (optional)
 
 The **notify** Lambda is only created when you deploy with `-c sesSender=<verified address>`. A new SES account is in the **sandbox**: it can only send to verified addresses. The stack does not create identities and never stores an address, so verify the sender and a test recipient yourself:
 

@@ -5,7 +5,7 @@ weight: 1
 
 ## RoomLedger architecture
 
-![overview](/images/5-Workshop/5.1-Workshop-overview/roomledger-architecture.png)
+![roomledger architecture](/assets/4.1-architecture.png)
 
 Users load the Angular web app through **Amazon CloudFront**, which reads it from a private S3 web bucket (Origin Access Control), and sign in with **Amazon Cognito**. CloudFront forwards `/api/*` to **Amazon API Gateway**, so the web app and the API share one domain. The API stage is protected by an **AWS WAF** (Regional) Web ACL. API Gateway invokes the **API Lambda** (.NET 8), which runs in private subnets of an **Amazon VPC** across two Availability Zones. The API Lambda reads and writes **Amazon RDS for PostgreSQL** with RDS IAM authentication. To publish an event, it writes the event to the **outbox** bucket through the S3 Gateway endpoint, and the outbox bucket sends it to **Amazon EventBridge**, so the VPC needs no EventBridge endpoint.
 
