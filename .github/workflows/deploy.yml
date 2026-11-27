@@ -17,7 +17,8 @@ concurrency:
 
 env:
   HUGO_VERSION: 0.170.1
-  GO_VERSION: 1.27.4
+  GO_VERSION: "1.27.4"
+  SASS_VERSION: 1.105.0
 
 jobs:
   build:
@@ -30,35 +31,76 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Pages
+        id: pages
         uses: actions/configure-pages@v6
 
+      # Go toolchain + Go module/build caches
       - name: Setup Go
         uses: actions/setup-go@v7
         with:
           go-version: ${{ env.GO_VERSION }}
-          cache: false
+          cache: true
+          cache-dependency-path: |
+            go.mod
+            go.sum
+
+      # Hugo and Dart Sass binary cache
+      - name: Cache build tools
+        id: tools-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.local/hugo
+            ~/.local/dart-sass
+          key: ${{ runner.os }}-hugo-tools-${{ env.HUGO_VERSION }}-sass-${{ env.SASS_VERSION }}
 
       - name: Install Dart Sass
+        if: steps.tools-cache.outputs.cache-hit != 'true'
         run: |
           curl -sfL \
-            https://github.com/sass/dart-sass/releases/download/1.105.0/dart-sass-1.105.0-linux-x64.tar.gz \
+            "https://github.com/sass/dart-sass/releases/download/${SASS_VERSION}/dart-sass-${SASS_VERSION}-linux-x64.tar.gz" \
             -o sass.tar.gz
+
           mkdir -p "$HOME/.local"
           tar -xzf sass.tar.gz -C "$HOME/.local"
-          echo "$HOME/.local/dart-sass" >> "$GITHUB_PATH"
 
       - name: Install Hugo
+        if: steps.tools-cache.outputs.cache-hit != 'true'
         run: |
           curl -sfL \
             "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz" \
             -o hugo.tar.gz
+
           mkdir -p "$HOME/.local/hugo"
           tar -xzf hugo.tar.gz -C "$HOME/.local/hugo"
+
+      - name: Add tools to PATH
+        run: |
+          echo "$HOME/.local/dart-sass" >> "$GITHUB_PATH"
           echo "$HOME/.local/hugo" >> "$GITHUB_PATH"
+
+      # Hugo's persistent file cache + generated resources
+      - name: Cache Hugo resources
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/hugo_cache
+            resources/_gen
+          key: ${{ runner.os }}-hugo-${{ env.HUGO_VERSION }}-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-hugo-${{ env.HUGO_VERSION }}-
+
+      - name: Verify toolchain
+        run: |
+          hugo version
+          go version
+          sass --version
+
+      - name: Download Hugo modules
+        run: go mod download
 
       - name: Build
         run: |
-          hugo mod get
           hugo build \
             --gc \
             --minify \
