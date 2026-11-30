@@ -3,20 +3,34 @@ title: "Báo cáo thực tập"
 weight: 0
 ---
 
-Nội dung sẽ được cập nhật.
+### Thông Tin Cá Nhân
 
-## Tổng quan
+- **Họ Tên:** Nguyễn Đình Hải Đăng
 
-<!-- TODO: Add a summary. -->
+- **Số Điện Thoại:** 0942215833
 
-## Hoạt động và Chi tiết
+- **Email:** <nguyendinhhaidang15@gmail.com>
 
-<!-- TODO: Add details. -->
+- **Trường:** FPT University, HCMC
 
-## Kết quả
+- **Ngành:** Software Engineering
 
-<!-- TODO: Add outcomes. -->
+- **Lớp:** FPTU-SS4
 
-## Ghi chú
+- **Công Ty Thực Tập:** Amazon Web Services Viet Nam Company Limited
 
-<!-- TODO: Add references, screenshots, and additional notes. -->
+- **Vị Trí Thực Tập:** Workforce Bootcamp - First Cloud AI Journey
+
+- **Thời Gian Thực Tập:** From 14/09/2026 to 14/12/2026
+
+![avatar](https://res.cloudinary.com/tlfuvbya/image/upload/v1796025453/FCAJ-avatar.jpg)
+
+### Nội dung báo cáo
+
+1. [Worklog](/01-worklog/_index.en.md)
+2. [Proposal](/02-proposal.en.md)
+3. [BlogsPosted](/03-blogs/_index.en.md)
+4. [Events Participated](/04-events/_index.en.md)
+5. [Workshop](/05-Workshop/_index.md)
+6. [Self-evaluation](/06-evaluation.en.md)
+7. [Sharing and Feedback](/07-feedback.en.md)
